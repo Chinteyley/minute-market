@@ -265,19 +265,33 @@ pub mod minute_market {
         Ok(())
     }
 
-    /// Admin escape hatch: commit and hand the accounts back to Solana
-    /// (resets the per-delegation commit budget before re-delegating).
-    pub fn undelegate_all(ctx: Context<UndelegateAll>) -> Result<()> {
+    /// Admin: commit a table and hand it back to Solana. A fresh delegation resets the
+    /// ER's per-delegation commit budget, so the keeper cycles idle tables through this.
+    pub fn undelegate_table(ctx: Context<UndelegateTable>) -> Result<()> {
+        require_keys_eq!(ctx.accounts.payer.key(), ADMIN, MarketError::NotAdmin);
+        require!(
+            ctx.accounts.table.load()?.status != STATUS_LIVE,
+            MarketError::RoundLive
+        );
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.payer.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&[ctx.accounts.table.to_account_info()])
+        .build_and_invoke()?;
+        Ok(())
+    }
+
+    /// Admin: commit the Hall and hand it back to Solana (see `undelegate_table`).
+    pub fn undelegate_hall(ctx: Context<UndelegateHall>) -> Result<()> {
         require_keys_eq!(ctx.accounts.payer.key(), ADMIN, MarketError::NotAdmin);
         MagicIntentBundleBuilder::new(
             ctx.accounts.payer.to_account_info(),
             ctx.accounts.magic_context.to_account_info(),
             ctx.accounts.magic_program.to_account_info(),
         )
-        .commit_and_undelegate(&[
-            ctx.accounts.table.to_account_info(),
-            ctx.accounts.hall.to_account_info(),
-        ])
+        .commit_and_undelegate(&[ctx.accounts.hall.to_account_info()])
         .build_and_invoke()?;
         Ok(())
     }
@@ -382,11 +396,18 @@ pub struct Checkpoint<'info> {
 
 #[commit]
 #[derive(Accounts)]
-pub struct UndelegateAll<'info> {
+pub struct UndelegateTable<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
     #[account(mut)]
     pub table: AccountLoader<'info, Table>,
+}
+
+#[commit]
+#[derive(Accounts)]
+pub struct UndelegateHall<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
     #[account(mut, seeds = [HALL_SEED], bump)]
     pub hall: AccountLoader<'info, Hall>,
 }

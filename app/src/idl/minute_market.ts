@@ -864,30 +864,25 @@ export type MinuteMarket = {
       ]
     },
     {
-      "name": "undelegateAll",
+      "name": "undelegateHall",
       "docs": [
-        "Admin escape hatch: commit and hand the accounts back to Solana",
-        "(resets the per-delegation commit budget before re-delegating)."
+        "Admin: commit the Hall and hand it back to Solana (see `undelegate_table`)."
       ],
       "discriminator": [
-        85,
-        123,
-        97,
-        145,
-        66,
-        22,
-        252,
-        69
+        129,
+        15,
+        106,
+        105,
+        156,
+        8,
+        121,
+        101
       ],
       "accounts": [
         {
           "name": "payer",
           "writable": true,
           "signer": true
-        },
-        {
-          "name": "table",
-          "writable": true
         },
         {
           "name": "hall",
@@ -905,6 +900,44 @@ export type MinuteMarket = {
               }
             ]
           }
+        },
+        {
+          "name": "magicProgram",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magicContext",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "undelegateTable",
+      "docs": [
+        "Admin: commit a table and hand it back to Solana. A fresh delegation resets the",
+        "ER's per-delegation commit budget, so the keeper cycles idle tables through this."
+      ],
+      "discriminator": [
+        130,
+        193,
+        124,
+        218,
+        83,
+        75,
+        188,
+        233
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "table",
+          "writable": true
         },
         {
           "name": "magicProgram",
