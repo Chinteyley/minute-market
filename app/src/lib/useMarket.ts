@@ -172,7 +172,8 @@ export function useMarket(tableIndex: number, burner: Keypair | null) {
     leave: () => p && me && send("leave", [ix.leave(p, tableIndex, me)]),
     trade: (side: number, bps: number) =>
       p && me && send(side === 0 ? `buy ${bps / 100}%` : `sell ${bps / 100}%`, [ix.trade(p, tableIndex, me, side, bps)]),
-    checkpoint: () => p && me && send("commit to Solana", [ix.checkpoint(p, tableIndex, me)]),
+    // Best effort: when the delegation's commit budget is spent the keeper settles it instead.
+    checkpoint: () => p && me && send("commit to Solana", [ix.checkpoint(p, tableIndex, me)], { quiet: true }),
   };
 
   return { table, hall, lobby, txs, txCount, error, clearError: () => setError(null), actions };

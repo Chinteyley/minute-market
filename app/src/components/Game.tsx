@@ -73,6 +73,15 @@ export function Game() {
   const myPnl = ((myEquity - START_CHIPS) / START_CHIPS) * 100;
   const secondsLeft = table && live ? Math.max(0, ((STEPS - 1 - table.step) * STEP_MS) / 1000) : 60;
 
+  // If the VRF callback hasn't landed in 15 s, let anyone seated ask again.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    setStuck(false);
+    if (!seeding) return;
+    const t = setTimeout(() => setStuck(true), 15_000);
+    return () => clearTimeout(t);
+  }, [seeding, table?.round]);
+
   const run = async (f: () => Promise<unknown> | null | undefined) => {
     setBusy(true);
     await f();
@@ -203,7 +212,7 @@ export function Game() {
             <div>
               <div className="label">$MINUTE · round {table?.round ?? "—"}</div>
               <div className={`price ${price >= 1 ? "up" : "down"}`}>{fmt(price, 4)}</div>
-              <div className={`delta ${price >= 1 ? "up" : "down"}`}>{pct((price - 1) * 100)} since the bell</div>
+              <div className={`delta ${price >= 1 ? "up" : "down"}`}>{pct((price - 1) * 100)} {live ? "since the bell" : "last round"}</div>
             </div>
             <Clock live={live} seeding={seeding} seconds={secondsLeft} />
           </div>
@@ -225,7 +234,12 @@ export function Game() {
                   <div className="card center">
                     <div className="dice" aria-hidden />
                     <h2>Drawing the seed</h2>
-                    <p>MagicBlock VRF is choosing tonight&apos;s market: the bots, the news, the timing. Nobody, not even us, picks it.</p>
+                    <p>MagicBlock VRF is choosing this round&apos;s market: the bots, the news, the timing. Nobody, not even us, picks it.</p>
+                    {stuck && seated && (
+                      <button className="ghost" disabled={busy} onClick={() => run(() => actions.start())}>
+                        Oracle slow? Ask again
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="card center">
