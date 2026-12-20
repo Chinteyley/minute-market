@@ -191,6 +191,9 @@ export function Game() {
           })}
         </nav>
         <div className="who">
+          <a className="ghost" href="/demo">
+            Watch demo
+          </a>
           <button className="ghost" onClick={sound.toggle} aria-label="Toggle sound">
             {sound.on ? "Sound on" : "Sound off"}
           </button>

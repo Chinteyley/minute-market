@@ -1,6 +1,6 @@
 # Minute Market
 
-**A whole market cycle in one minute, fully onchain.** Play: **https://play-minute-market.vercel.app**
+**A whole market cycle in one minute, fully onchain.** Play: **https://play-minute-market.vercel.app** · Demo video: **https://play-minute-market.vercel.app/demo**
 
 You get 1,000 chips and 60 seconds to trade `$MINUTE` against five onchain bots while breaking news hits the tape. The highest P&L at the closing bell takes the round, and every result lands in a Hall of Fame that settles to Solana.
 

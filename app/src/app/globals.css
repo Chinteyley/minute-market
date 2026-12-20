@@ -763,3 +763,21 @@ a {
 .chartwrap:has(.overlay) {
   min-height: 450px;
 }
+
+.demo {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.demo video {
+  width: min(1200px, 100%);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+a.ghost {
+  text-decoration: none;
+}
